@@ -29,7 +29,7 @@ fi
 # Vars
 __cwd=$(pwd)
 # Repo path is either the current directory or the devenv subdirectory
-REPO="$(__cwd)/devenv"
+REPO="$__cwd/devenv"
 [ ! -d "$REPO" ] && REPO="$__cwd"
 
 # Ensure rc profiling is good
