@@ -8,6 +8,10 @@ alias df="df -h"
 alias du="du -csh"
 
 ### Make sure classic bash behavior exists ###
+alias ls="ls --color=auto"
+alias grep="grep --color=auto"
+alias egrep="egrep --color=auto"
+alias fgrep="fgrep --color=auto"
 alias la="ls -A"
 alias ll="ls -l -s -A"
 
