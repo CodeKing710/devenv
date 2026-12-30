@@ -55,6 +55,7 @@ fi
 [ ! -e "$HOME/.d/prompt" ] && cp "$REPO/devenv.prompt" "$HOME/.d/prompt"
 [ ! -e "$HOME/.d/funcs" ] && cp "$REPO/devenv.funcs" "$HOME/.d/funcs"
 [ ! -e "$HOME/.d/binds" ] && cp "$REPO/devenv.binds" "$HOME/.d/binds"
+printf "Environment setup complete for user: %s\n" "$USER"
 
 # Setup root user's directory
 printf "Would you like to setup the root user directory with a similar environment? "
