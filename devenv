@@ -79,10 +79,10 @@ read -rn1 yn
 printf "\n"
 if echo "$yn" | grep -q -i "y"; then
   [ ! -d "/root/.d" ] && sudo mkdir -p "/root/.d"
-  [ ! -e "/root/.d/alias" ] && cp "$REPO/devenv.aliases" "/root/.d/alias"
-  [ ! -e "/root/.d/prompt" ] && cp "$REPO/devenv.root" "/root/.d/prompt"
-  [ ! -e "/root/.d/funcs" ] && cp "$REPO/devenv.funcs" "/root/.d/funcs"
-  [ ! -e "/root/.d/binds" ] && cp "$REPO/devenv.binds" "/root/.d/binds"
+  [ ! -e "/root/.d/alias" ] && sudo cp "$REPO/devenv.aliases" "/root/.d/alias"
+  [ ! -e "/root/.d/prompt" ] && sudo cp "$REPO/devenv.root" "/root/.d/prompt"
+  [ ! -e "/root/.d/funcs" ] && sudo cp "$REPO/devenv.funcs" "/root/.d/funcs"
+  [ ! -e "/root/.d/binds" ] && sudo cp "$REPO/devenv.binds" "/root/.d/binds"
 fi
 
 # Remind user to check alias file for aliases that are commented that they may want
