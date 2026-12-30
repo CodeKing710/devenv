@@ -9,7 +9,7 @@ PS1_GIT='\[$(git_branch_prompt)\]'
 PS1='\[\033]0;\u@\h:\w\007\]'
 PS1="$PS1"'\[$(if [ $? -eq 0 ]; then tput setaf 2; else tput setaf 1; fi)\]'
 PS1="$PS1"'* \[$(tput bold; tput setaf 1)\]\u\[$(tput setaf 7)\]@\[$(tput setaf 1)\]\h \[$(tput setaf 7)\]'
-PS1="$PS1"'\[$(if [ "$PWD" = "$HOME" ]; then printf "~"; elif [ "${PWD#"$HOME"/}" != "$PWD" ] && [ "${PWD#"$HOME"/}" = "${PWD##*/}" ]; then printf "~/${PWD##*/}"; else pwd | awk -F/ '\''{print $(NF-1) "/" $NF}'\''; fi)\]'
+PS1="$PS1"'$(if [ "$PWD" = "$HOME" ]; then printf "~"; elif [ "${PWD#"$HOME"/}" != "$PWD" ] && [ "${PWD#"$HOME"/}" = "${PWD##*/}" ]; then printf "~/${PWD##*/}"; else pwd | awk -F/ '\''{print $(NF-1) "/" $NF}'\''; fi)'
 PS1="$PS1"'\[$(tput sgr0; tput setaf 6)\] '
 PS1="$PS1""$PS1_GIT"
 PS1="$PS1"'\[$(tput sgr0)\]\$ '
