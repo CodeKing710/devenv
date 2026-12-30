@@ -1,3 +1,14 @@
+# QoL nano usage
+set linenumbers
+set mouse
+set softwrap
+set noconvert
+set tabsize 2
+set tabstospaces
+set unix
+include "/usr/share/nano/*.nanorc"
+extendsyntax python tabgives "    "
+
 # Better nano binds
 bind ^X cut main
 bind ^C copy main
@@ -29,4 +40,4 @@ bind ^E execute main
 bind ^K "{mark}{end}{zap}" main
 bind ^U "{mark}{home}{zap}" main
 bind ^Z undo main
-bind ^Y redo mai
+bind ^Y redo main
