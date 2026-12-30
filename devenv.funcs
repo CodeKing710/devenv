@@ -4,12 +4,12 @@
 # Use this instead of the \`read\` command
 prompt() {
 	local err=0
-	trap 'return \$err' SIGINT
+	trap 'return $err' SIGINT
 	#history -w
 	#history -c
-	printf "\$*"
+	printf "$*"
 	read -r var
-	echo "\$var"
+	echo "$var"
 	#history -r
-	return \$err
+	return $err
 }; export -f prompt

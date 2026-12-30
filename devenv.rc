@@ -18,10 +18,10 @@ if [ -z "EDITOR" ]; then
   export VISUAL=$EDITOR
 fi
 
-if [ -d \$HOME/.d ]; then
-	for rc in \$HOME/.d/*; do
-		if [ -f "\$rc" ]; then
-			. "\$rc"
+if [ -d $HOME/.d ]; then
+	for rc in $HOME/.d/*; do
+		if [ -f "$rc" ]; then
+			. "$rc"
 		fi
 	done
 fi
