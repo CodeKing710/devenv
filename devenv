@@ -63,12 +63,14 @@ if ! command -v vim >/dev/null 2>&1; then
   echo "Vim is not installed. Please install Vim if desired."
 fi
 
-printf "\nWould you like to set your default editor to nano? "
-read -rn1 yn
-printf "\n"
-if echo "$yn" | grep -q -i "y"; then
-  [ ! -e "$HOME/.nanorc" ] && touch "$HOME/.nanorc"
-  cp "$REPO/devenv.nano" "$HOME/.nanorc"
+if [ ! -e "$HOME/.nanorc" ]; then
+  printf "\nWould you like to set your default editor to nano? "
+  read -rn1 yn
+  printf "\n"
+  if echo "$yn" | grep -q -i "y"; then
+    [ ! -e "$HOME/.nanorc" ] && touch "$HOME/.nanorc"
+    cp "$REPO/devenv.nano" "$HOME/.nanorc"
+  fi
 fi
 
 printf "Environment setup complete for user: %s\n" "$USER"
@@ -88,23 +90,8 @@ fi
 # Remind user to check alias file for aliases that are commented that they may want
 echo "Please check your alias file(s) for any aliases you may want to uncomment!"
 
-# Ask about installing helper programs
-printf "\nWould you like to go through and install the helper programs? "
-read -rn1 yn
-printf "\n"
-if echo "$yn" | grep -q -i "y"; then
-  # Ensure repos directory exists
-  [ ! -d "$HOME/repos" ] && mkdir -p "$HOME/repos"
-  bsm
-  clapp
-  vem
-  chpath
-  semver
-  bsed
-fi
-
 # BSM
-bsm() {
+__i_bsm() {
   printf "\nWould you like to install the script manager? "
   read -rn1 yn
   printf "\n"
@@ -116,7 +103,7 @@ bsm() {
 }
 
 # CLApp
-clapp() {
+__i_clapp() {
   printf "\nWould you like to install the CLI app generator? "
   read -rn1 yn
   printf "\n"
@@ -127,7 +114,7 @@ clapp() {
   fi
 }
 # VEM
-vem() {
+__i_vem() {
   printf "\nWould you like to install the Virtual Environment Manager? "
   read -rn1 yn
   printf "\n"
@@ -138,7 +125,7 @@ vem() {
   fi
 }
 # CHPATH
-chpath() {
+__i_chpath() {
   printf "\nWould you like to install the Path Manager? "
   read -rn1 yn
   printf "\n"
@@ -150,7 +137,7 @@ chpath() {
 }
 
 # CLI Semver
-semver() {
+__i_semver() {
   printf "\nWould you like to install the Semantic Versioner? "
   read -rn1 yn
   printf "\n"
@@ -162,7 +149,7 @@ semver() {
 }
 
 # Regular Expression Builder
-bsed() {
+__i_bsed() {
   printf "\nWould you like to install the Regular Expression Builder? "
   read -rn1 yn
   printf "\n"
@@ -172,6 +159,21 @@ bsed() {
     cd "$__cwd" || exit
   fi
 }
+
+# Ask about installing helper programs
+printf "\nWould you like to go through and install the helper programs? "
+read -rn1 yn
+printf "\n"
+if echo "$yn" | grep -q -i "y"; then
+  # Ensure repos directory exists
+  [ ! -d "$HOME/repos" ] && mkdir -p "$HOME/repos"
+  __i_bsm
+  __i_clapp
+  __i_vem
+  __i_chpath
+  __i_semver
+  __i_bsed
+fi
 
 # Ensure all new bin scripts executable
 sudo chown -R "$USER" "$HOME"/bin/*
@@ -187,7 +189,7 @@ fi
 
 # Cleanup
 unset yn __cwd REPO
-unset -f bsm clapp vem chpath semver bsed
+unset -f __i_bsm __i_clapp __i_vem __i_chpath __i_semver __i_bsed
 
 echo "Environment setup complete! Please restart your terminal or run 'source ~/.bashrc' to apply the changes."
 
