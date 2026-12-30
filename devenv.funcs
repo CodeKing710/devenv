@@ -1,0 +1,15 @@
+#!/bin/bash
+### QoL Functions ###
+
+# Use this instead of the \`read\` command
+prompt() {
+	local err=0
+	trap 'return \$err' SIGINT
+	#history -w
+	#history -c
+	printf "\$*"
+	read -r var
+	echo "\$var"
+	#history -r
+	return \$err
+}; export -f prompt

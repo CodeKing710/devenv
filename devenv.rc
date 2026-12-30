@@ -1,0 +1,34 @@
+#!/bin/bash
+# ENV EXT
+shopt -s extglob
+shopt -s checkwinsize
+shopt -s checkhash
+set -o emacs
+# Uncomment the below line if you want to use the Windows Git Bash
+#set -o igncr
+
+if [ -z "EDITOR" ]; then
+  if command -v nano >/dev/null 2>&1; then
+    export EDITOR=nano
+  elif command -v vim >/dev/null 2>&1; then
+    export EDITOR=vim
+  else
+    export EDITOR=vi
+  fi
+  export VISUAL=$EDITOR
+fi
+
+if [ -d \$HOME/.d ]; then
+	for rc in \$HOME/.d/*; do
+		if [ -f "\$rc" ]; then
+			. "\$rc"
+		fi
+	done
+fi
+
+# Ensure user's home /bin is in PATH
+if ! echo "$PATH" | grep -q "$HOME/bin"; then
+  export PATH="$HOME/bin:$PATH"
+fi
+
+export COLUMNS LINES

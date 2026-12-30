@@ -2,263 +2,176 @@
 
 # Sets up a common environment (Bash/GitBash)
 
-# Vars
-__cwd=$(pwd)
-__alias=$(cat <<- ALIAS
-### Safety nets ###
-#alias chgrp="chgrp --preserve-root"
-#alias chown="chown --preserve-root"
-#alias chmod="chmod --preserve-root"
-alias mv="mv -i"
-alias df="df -h"
-alias du="du -csh"
-
-### Ensured presets ###
-alias la="ls -A"
-alias ll="ls -l -s -A"
-
-### QOL aliases - Uncomment to Use ###
-# Ubuntu-specific
-#alias update="sudo apt update; sudo apt upgrade -y"
-#alias ipkg="sudo apt install"
-#alias shutdown="shutdown now"
-
-# Arch-specific
-#alias up="sudo pacman -Syu --noconfirm; sudo pacman -Qdtq | sudo pacman -Rs -;"
-#alias i="sudo pacman -Sy --noconfirm"
-#alias shutdown="shutdown now"
-#alias reboot="sudo reboot now"
-
-# All
-alias reload="source ~/.bashrc"
-alias tping="time ping"
-alias edit-a="[ -f ~/.d/alias* ] && nano ~/.d/alias* || nano ~/.*alias*"
-alias edit-rc="[ -f ~/.d/rc ] && nano ~/.d/rc || nano ~/.bashrc"
-alias edit-p="nano ~/.d/prompt"
-alias edit-f="nano ~/.d/funcs"
-
-### Other aliases ###
-# Git
-alias pull="git pull"
-alias push="git push"
-alias reposync="__cwd=\\\$(pwd); for repo in ~/repos/*; do cd \\\$repo; basename \\\$repo; pull; push; echo ' '; done; cd \\\$__cwd; unset repo __cwd"
-
-# Python deactivation VENV
-alias de="deactivate"
-
-# Network Tools
-alias ip="ip addr show 2>/dev/null || ipconfig"
-alias ns="nslookup"
-
-# String Tools
-alias sub="expr substr"
-alias len="expr length"
-
-# Other
-#alias iperl="perl -e 'do{print(\\"perl> \\");\\\$_x=<>;chomp \\\$_x;print(eval(\\\$_x).\\"\\n\\")}while(\\\$_x ne \\"q\\")'"
-
-### Re-bound Aliases ###
-# Clear (Uncomment the aliases that work for your system)
-### Git Bash/Linux
-#alias fclear="tput clear"
-#alias clear="tput -x clear"
-### MacOS
-#alias fclear="clear; tput E3 clear"
-## Uncomment the below ones if you want shorthand
-#alias fclr="fclear"
-#alias clr="clear"
-
-# Shorthand Formats (REQUIRES EXPAND_ALIASES)
-alias hr="print \\"%0.s-\\" \\\$(seq 1 \\\$COLUMNS)"
-
-# Alias to see versions of all apps installed to repos
-alias appvs="for _repo in ~/repos/*; do \\\$(basename \\\$_repo) --version 2>/dev/null; done; unset _repo;"
-
-### Execute aliases ###
-ALIAS
-)
-__prompt=$(cat << PROMPT
-git_branch_prompt() {
-	if [ -n "\$(git branch 2>/dev/null)" ]; then
-		printf "(\$(git branch 2>/dev/null | grep '*' | cut -d' ' -f2)) "
-	else
-		printf ''
-	fi
-}
-set_title() {
-  printf "\033]0;\${USER}:\${PWD}\007"
-}
-PS1_GIT='\$(git_branch_prompt)'
-PROMPT_COMMAND='set_title'
-PS1='\[\$(if [ \$? -eq 0 ]; then tput setaf 2; else tput setaf 1; fi)\]'"* \[\$(tput bold; tput setaf 2)\]\u\[\$(tput setaf 7)\]@\[\$(tput setaf 4)\]\h \[\$(tput setaf 5)\]\W\[\$(tput sgr0; tput setaf 6)\] "
-PS1="\$PS1""\$PS1_GIT"
-PS1="\$PS1"'\[\$(tput sgr0)\]\\$ '
-unset PS1_GIT
-PROMPT
-)
-__root_prompt=$(cat <<RPROMPTT
-git_branch_prompt() {
-	if [ -n "\$(git branch 2>/dev/null)" ]; then
-		printf "(\$(git branch 2>/dev/null | grep '*' | cut -d' ' -f2)) "
-	else
-		printf ''
-	fi
-}
-set_title() {
-  printf "\033]0;\${USER}:\${PWD}\007"
-}
-PS1_GIT='\$(git_branch_prompt)'
-PROMPT_COMMAND='set_title'
-PS1='\[\$(if [ \$? -eq 0 ]; then tput setaf 2; else tput setaf 1; fi)\]'"* \[\$(tput bold; tput setaf 1)\]\u\[\$(tput setaf 7)\]@\[\$(tput setaf 1)\]\h \[\$(tput setaf 7)\]\W\[\$(tput sgr0; tput setaf 6)\] "
-PS1="\$PS1""\$PS1_GIT"
-PS1="\$PS1"'\[\$(tput sgr0)\]\\$ '
-unset PS1_GIT
-RPROMPTT
-)
-__cal=$(cat <<- CAL
-#!/bin/bash
-[ -z "\$1" ] && (while true; do read -rep "\$PS2" expr; [[ "\$expr" =~ "q" ]] && exit || echo "\${expr}=\$((\${expr}))"; done ) || ( for arg in "\$@"; do echo "\${arg}=\$((\${arg}))"; done )
-CAL
-)
-__rcupdate=$(cat << RC
-# ENV EXT
-shopt -s extglob
-shopt -s checkwinsize
-shopt -s checkhash
-set -o emacs
-# Uncomment the below line if you want to use the Windows Git Bash
-#set -o igncr
-
-if [ -d \$HOME/.d ]; then
-	for rc in \$HOME/.d/*; do
-		if [ -f "\$rc" ]; then
-			. "\$rc"
-		fi
-	done
+# Ensure user has proper sudo access
+if ! sudo -v; then
+  echo "You do not have sudo access. Please contact your system administrator."
+  exit 1
 fi
 
-export COLUMNS LINES
-RC
-)
+# Ensure user has proper git access
+if ! git --version >/dev/null 2>&1; then
+  echo "Git is not installed. Please install Git and try again."
+  exit 1
+fi
 
-__funcs=$(cat << FUNC
-### QoL Functions ###
+# If the user is root, exit
+if [ "$(id -u)" -eq 0 ]; then
+  echo "This script should not be run as root. Please run as a regular user."
+  exit 1
+fi
 
-# Use this instead of the \`read\` command
-prompt() {
-	local err=0
-	trap 'return \$err' SIGINT
-	#history -w
-	#history -c
-	printf "\$*"
-	read -r var
-	echo "\$var"
-	#history -r
-	return \$err
-}; export -f prompt
-FUNC
-)
+# Ensure user is either in or just outside the repo
+if [ ! -d ".git" ] && [ ! -d "devenv" ]; then
+  echo "This script must be run from within the devenv repository or its parent directory."
+  exit 1
+fi
+
+# Vars
+__cwd=$(pwd)
+# Repo path is either the current directory or the devenv subdirectory
+REPO="$(__cwd)/devenv"
+[ ! -d "$REPO" ] && REPO="$__cwd"
+
+# Ensure rc profiling is good
+[ ! -e "$HOME/.bashrc" ] && touch "$HOME/.bashrc" && printf "#!/bin/bash\n" >> "$HOME/.bashrc"
+[ ! -e "$HOME/.bash_profile" ] && touch "$HOME/.bash_profile" && printf "source ~/.bashrc\n" >> "$HOME/.bash_profile"
 
 # Ensure env vars are good
-[ -z "$USER" ] && echo "USER=\$(id -u -n)" >> "$HOME"/.bashrc
+[ -z "$USER" ] && printf "USER=\$(id -u -n)\n" >> "$HOME/.bashrc"
 
 # Ensure user's .bashrc file contains .d check
-if ! grep -q "# ENV EXT" "$HOME/.bashrc"; then echo "$__rcupdate" >> "$HOME/.bashrc"; fi
+if [ "$(tail -c -1 "$HOME/.bashrc")" != $'\n' ]; then
+  printf "\n" >> "$HOME/.bashrc"
+fi
+if ! grep -q "# ENV EXT" "$HOME/.bashrc"; then
+  awk 'NR==1 && /^#!/ {next} {print}' < "$REPO/devenv.rc" >> "$HOME/.bashrc"
+fi
 
 # Setup user's home directory
-[ ! -d "$HOME/bin" ] && mkdir "$HOME/bin"
-[ ! -d "$HOME/.d" ] && mkdir "$HOME/.d"
-[ ! -d "$HOME/repos" ] && mkdir "$HOME/repos"
-[ ! -e "$HOME/.d/alias" ] && echo "$__alias" > "$HOME/.d/alias"
-[ ! -e "$HOME/.d/prompt" ] && echo "$__prompt" > "$HOME/.d/prompt"
-[ ! -e "$HOME/.d/funcs" ] && echo "$__funcs" > "$HOME/.d/funcs"
-[ ! -e "$HOME/bin/cal" ] && echo "$__cal" > "$HOME/bin/cal"
+[ ! -d "$HOME/bin" ] && mkdir -p "$HOME/bin"
+[ ! -d "$HOME/.d" ] && mkdir -p "$HOME/.d"
+[ ! -d "$HOME/repos" ] && mkdir -p "$HOME/repos"
+[ ! -e "$HOME/.d/alias" ] && cp "$REPO/devenv.aliases" "$HOME/.d/alias"
+[ ! -e "$HOME/.d/prompt" ] && cp "$REPO/devenv.prompt" "$HOME/.d/prompt"
+[ ! -e "$HOME/.d/funcs" ] && cp "$REPO/devenv.funcs" "$HOME/.d/funcs"
+[ ! -e "$HOME/.d/binds" ] && cp "$REPO/devenv.binds" "$HOME/.d/binds"
 
 # Setup root user's directory
-printf "Would you like to setup the root user directory with a similar environment? \n"
+printf "Would you like to setup the root user directory with a similar environment? "
 read -rn1 yn
-yn="$(echo "$yn" | tr "[:upper:]" "[:lower:]")"
-if [ "$yn" = "y" ]; then
+printf "\n"
+if echo "$yn" | grep -q -i "y"; then
   [ ! -d "/root/.d" ] && sudo mkdir -p "/root/.d"
-  [ ! -e "/root/.d/alias" ] && echo "$__alias" | sudo tee "/root/.d/alias" >/dev/null
-  [ ! -e "/root/.d/prompt" ] && echo "$__root_prompt" | sudo tee "/root/.d/prompt" >/dev/null
-  [ ! -e "/root/.d/funcs" ] && echo "$__funcs" | sudo tee "/root/.d/funcs" >/dev/null
+  [ ! -e "/root/.d/alias" ] && cp "$REPO/devenv.aliases" "/root/.d/alias"
+  [ ! -e "/root/.d/prompt" ] && cp "$REPO/devenv.root" "/root/.d/prompt"
+  [ ! -e "/root/.d/funcs" ] && cp "$REPO/devenv.funcs" "/root/.d/funcs"
+  [ ! -e "/root/.d/binds" ] && cp "$REPO/devenv.binds" "/root/.d/binds"
 fi
 
 # Remind user to check alias file for aliases that are commented that they may want
 echo "Please check your alias file(s) for any aliases you may want to uncomment!"
 
 # Ask about installing helper programs
+printf "\nWould you like to install the devenv helper programs? "
+read -rn1 yn
+printf "\n"
+if echo "$yn" | grep -q -i "y"; then
+  # Ensure repos directory exists
+  [ ! -d "$HOME/repos" ] && mkdir -p "$HOME/repos"
+  bsm
+  clapp
+  vem
+  chpath
+  semver
+  bsed
+fi
+
 # BSM
-printf "\nWould you like to install the script manager? \n"
-read -rn1 yn
-yn="$(echo "$yn" | tr "[:upper:]" "[:lower:]")"
-if [ "$yn" = "y" ]; then
-	cd "$HOME"/repos || exit
-	git clone https://github.com/CodeKing710/bsm
-	cd "$__cwd" || exit
-fi
+bsm() {
+  printf "\nWould you like to install the script manager? "
+  read -rn1 yn
+  printf "\n"
+  if echo "$yn" | grep -q -i "y"; then
+    cd "$HOME"/repos || exit
+    git clone https://github.com/CodeKing710/bsm
+    cd "$__cwd" || exit
+  fi
+}
+
 # CLApp
-printf "\nWould you like to install the CLI app generator? \n"
-read -rn1 yn
-yn="$(echo "$yn" | tr "[:upper:]" "[:lower:]")"
-if [ "$yn" = "y" ]; then
-	cd "$HOME"/repos || exit
-	git clone https://github.com/CodeKing710/clapp
-	cd "$__cwd" || exit
-fi
+clapp() {
+  printf "\nWould you like to install the CLI app generator? "
+  read -rn1 yn
+  printf "\n"
+  if echo "$yn" | grep -q -i "y"; then
+    cd "$HOME"/repos || exit
+    git clone https://github.com/CodeKing710/clapp
+    cd "$__cwd" || exit
+  fi
+}
 # VEM
-printf "\nWould you like to install the Virtual Environment Manager? \n"
-read -rn1 yn
-yn="$(echo "$yn" | tr "[:upper:]" "[:lower:]")"
-if [ "$yn" = "y" ]; then
-	cd "$HOME"/repos || exit
-	git clone https://github.com/CodeKing710/vem
-	cd "$__cwd" || exit
-fi
+vem() {
+  printf "\nWould you like to install the Virtual Environment Manager? "
+  read -rn1 yn
+  printf "\n"
+  if echo "$yn" | grep -q -i "y"; then
+    cd "$HOME"/repos || exit
+    git clone https://github.com/CodeKing710/vem
+    cd "$__cwd" || exit
+  fi
+}
 # CHPATH
-printf "\nWould you like to install the Path Manager? \n"
-read -rn1 yn
-yn="$(echo "$yn" | tr "[:upper:]" "[:lower:]")"
-if [ "$yn" = "y" ]; then
-	cd "$HOME"/repos || exit
-	git clone https://github.com/CodeKing710/chpath
-	cd "$__cwd" || exit
-fi
+chpath() {
+  printf "\nWould you like to install the Path Manager? "
+  read -rn1 yn
+  printf "\n"
+  if echo "$yn" | grep -q -i "y"; then
+    cd "$HOME"/repos || exit
+    git clone https://github.com/CodeKing710/chpath
+    cd "$__cwd" || exit
+  fi
+}
 
 # CLI Semver
-printf "\nWould you like to install the Semantic Versioner? \n"
-read -rn1 yn
-yn="$(echo "$yn" | tr "[:upper:]" "[:lower:]")"
-if [ "$yn" = "y" ]; then
-	cd "$HOME"/repos || exit
-	git clone https://github.com/CodeKing710/semver
-	cd "$__cwd" || exit
-fi
+semver() {
+  printf "\nWould you like to install the Semantic Versioner? "
+  read -rn1 yn
+  printf "\n"
+  if echo "$yn" | grep -q -i "y"; then
+    cd "$HOME"/repos || exit
+    git clone https://github.com/CodeKing710/semver
+    cd "$__cwd" || exit
+  fi
+}
 
 # Regular Expression Builder
-printf "\nWould you like to install the Regular Expression Builder? \n"
-read -rn1 yn
-yn="$(echo "$yn" | tr "[:upper:]" "[:lower:]")"
-if [ "$yn" = "y" ]; then
-	cd "$HOME"/repos || exit
-	git clone https://github.com/CodeKing710/bsed
-	cd "$__cwd" || exit
-fi
+bsed() {
+  printf "\nWould you like to install the Regular Expression Builder? "
+  read -rn1 yn
+  printf "\n"
+  if echo "$yn" | grep -q -i "y"; then
+    cd "$HOME"/repos || exit
+    git clone https://github.com/CodeKing710/bsed
+    cd "$__cwd" || exit
+  fi
+}
 
 # Ensure all new bin scripts executable
 sudo chown -R "$USER" "$HOME"/bin/*
 sudo chmod -R 755 "$HOME"/bin/*
 
 # Ask if user wants to remove the repo since the environment is setup
-printf "\nWould you like to delete the repo? \n"
+printf "\nWould you like to delete the repo? "
 read -rn1 yn
-yn="$(echo "$yn" | tr "[:upper:]" "[:lower:]")"
-if [ "$yn" = "y" ]; then
-	rm -r -f "$(find ~ -type d -name devenv 2>/dev/null)"
+if echo "$yn" | grep -q -i "y"; then
+	rm -r -f "$REPO"
+  [ ! -d "$REPO" ] && echo "Repo deleted successfully."
 fi
 
 # Cleanup
-unset __alias __prompt __smartrm __smartcp __yn __kjob __rcupdate __cal yn __cwd
+unset yn __cwd REPO
+unset -f bsm clapp vem chpath semver bsed
+
+echo "Environment setup complete! Please restart your terminal or run 'source ~/.bashrc' to apply the changes."
 
 exit 0

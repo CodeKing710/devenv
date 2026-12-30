@@ -1,0 +1,92 @@
+#!/bin/bash
+### Safety nets ###
+alias mv="mv -i"
+alias rm="rm -i"
+
+### Disk usage aliases ###
+alias df="df -h"
+alias du="du -csh"
+
+### Make sure classic bash behavior exists ###
+alias la="ls -A"
+alias ll="ls -l -s -A"
+
+### QOL sysadmin aliases ###
+# Power management
+#alias shutdown="sudo shutdown now"
+#alias reboot="sudo reboot"
+
+# Root user management
+#alias su="sudo su"
+
+# Ubuntu
+#alias update="sudo apt-get update; sudo apt-get upgrade -y"
+#alias i="sudo apt-get install"
+
+# Arch
+#alias up="sudo pacman -Syu --noconfirm"
+#alias cleanup="sudo pacman -Qdtq | sudo pacman -Rs -"
+#alias i="sudo pacman -Sy --noconfirm"
+
+# Fedora/RedHat
+#alias up="sudo dnf update -y"
+#alias cleanup="sudo dnf autoremove -y"
+#alias i="sudo dnf install -y"
+
+# Alt package managers
+#alias up="sudo yum update -y"
+#alias cleanup="sudo yum autoremove -y"
+#alias i="sudo yum install -y"
+#alias up="sudo zypper update -y"
+#alias cleanup="sudo zypper clean -y"
+#alias i="sudo zypper install -y"
+#alias up="sudo apk update -y"
+#alias cleanup="sudo apk cache clean -y"
+#alias i="sudo apk add -y"
+
+# User environment management
+alias reload="source ~/.bashrc"
+alias tping="time ping"
+alias edit-a="[ -f ~/.d/alias* ] && $EDITOR ~/.d/alias* || $EDITOR ~/.*alias*"
+alias edit-rc="[ -f ~/.d/rc ] && $EDITOR ~/.d/rc || $EDITOR ~/.bashrc"
+alias edit-p="$EDITOR ~/.d/prompt"
+alias edit-f="$EDITOR ~/.d/funcs"
+alias edit-mrc="$EDITOR ~/.bashrc"
+
+### Other aliases ###
+# Git
+alias pull="git fetch; git pull"
+alias push="git push"
+alias reposync="__cwd=\$(pwd); for repo in ~/repos/*; do cd \$repo; basename \$repo; pull; push; echo ' '; done; cd \$__cwd; unset repo __cwd"
+
+# Python deactivation VENV
+alias de="deactivate"
+
+# Network Tools
+alias ip="ip addr show 2>/dev/null || ipconfig"
+alias ns="nslookup"
+
+# String Tools
+alias sub="expr substr"
+alias len="expr length"
+
+# Other
+#alias iperl="perl -e 'do{print(\\"perl> \\");\\\$_x=<>;chomp \\\$_x;print(eval(\\\$_x).\\"\\n\\")}while(\\\$_x ne \\"q\\")'"
+
+### Re-bound Aliases ###
+
+# Git Bash/Linux
+#alias fclear="tput clear"
+#alias clear="tput -x clear"
+
+# MacOS
+#alias fclear="clear; tput E3 clear"
+
+# Shorthands for classic Linux
+#alias fclr="fclear"
+#alias clr="clear"
+
+# Shorthand Formats (REQUIRES EXPAND_ALIASES)
+alias hr="print \"%0.s-\" \$(seq 1 \$COLUMNS)"
+
+### Execute aliases if desired ###

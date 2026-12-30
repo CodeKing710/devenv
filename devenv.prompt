@@ -1,0 +1,16 @@
+#!/bin/bash
+git_branch_prompt() {
+  branch=""
+  branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null) || branch=$(git rev-parse --short HEAD 2>/dev/null) || branch=""
+  [ -n "$branch" ] && printf '(%s) ' "$branch"
+}
+
+PS1_GIT='\[$(git_branch_prompt)\]'
+PS1='\[\033]0;\u@\h:\w\007\]'
+PS1="$PS1"'\[$(if [ $? -eq 0 ]; then tput setaf 2; else tput setaf 1; fi)\]'
+PS1="$PS1"'* \[$(tput bold; tput setaf 2)\]\u\[$(tput setaf 7)\]@\[$(tput setaf 4)\]\h \[$(tput setaf 5)\]'
+PS1="$PS1"'\[$(if [ "$PWD" = "$HOME" ]; then printf "~"; elif [ "${PWD#"$HOME"/}" != "$PWD" ] && [ "${PWD#"$HOME"/}" = "${PWD##*/}" ]; then printf "~/${PWD##*/}"; else pwd | awk -F/ '\''{print $(NF-1) "/" $NF}'\''; fi)\]'
+PS1="$PS1"'\[$(tput sgr0; tput setaf 6)\] '
+PS1="$PS1""$PS1_GIT"
+PS1="$PS1"'\[$(tput sgr0)\]\$ '
+unset PS1_GIT

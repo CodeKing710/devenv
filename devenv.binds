@@ -1,0 +1,5 @@
+#!/bin/bash
+# Better bash binds
+bind -x '"\C-f": clear'
+bind -x '"\C-r": reload'
+bind -x '"\C-e": exit'
