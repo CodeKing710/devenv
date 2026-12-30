@@ -182,7 +182,9 @@ sudo chmod -R 755 "$HOME"/bin/*
 # Ask if user wants to remove the repo since the environment is setup
 printf "\nWould you like to delete the repo? "
 read -rn1 yn
+printf "\n"
 if echo "$yn" | grep -q -i "y"; then
+  cd "$HOME"
 	rm -r -f "$REPO"
   [ ! -d "$REPO" ] && echo "Repo deleted successfully."
 fi
